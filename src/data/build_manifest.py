@@ -211,10 +211,10 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-dir", type=Path, default=Path("data/wikiart"))
     parser.add_argument(
-        "--output", type=Path, default=Path("data/metadata/wikiart_manifest.csv")
+        "--output", type=Path, default=Path("data/metadata/manifest.csv")
     )
     parser.add_argument(
-        "--summary", type=Path, default=Path("data/metadata/wikiart_summary.json")
+        "--summary", type=Path, default=Path("data/metadata/summary.json")
     )
     parser.add_argument("--val-ratio", type=float, default=0.15)
     parser.add_argument("--test-ratio", type=float, default=0.15)
