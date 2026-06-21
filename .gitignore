@@ -1,4 +1,4 @@
-/data
+/data/wikiart
 .vscode
 /src/utils/__pycache__/
 /src/utils/*.pyc
