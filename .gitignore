@@ -1,0 +1,5 @@
+/data
+.vscode
+/src/utils/__pycache__/
+/src/utils/*.pyc
+/src/utils/retriever/wikiart/__pycache__/
