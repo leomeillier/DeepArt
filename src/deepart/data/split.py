@@ -1,4 +1,4 @@
-"""assign reproducible train/val/test splits 
+"""assign reproducible train/val/test splits
 
 split (seen artists)
     Stratified by artist: every artist with at least three groups appears in train, val and
@@ -16,7 +16,9 @@ from __future__ import annotations
 import hashlib
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
+
 import pandas as pd
+
 from deepart.config import SplitConfig
 from deepart.data.audit import markdown, report_header
 from deepart.data.clean import REASONS, SEPARATOR, UnionFind, repair_mojibake
@@ -26,7 +28,6 @@ PROTOCOLS = {
     "split": "Splits - seen artists (default protocol)",
     "split_unseen_artists": "Splits - unseen artists",
 }
-
 
 
 def stable_fraction(value: str, seed: int) -> float:

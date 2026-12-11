@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+
 from deepart.config import CleaningConfig, SplitConfig
 from deepart.data.audit import run_audit
 from deepart.data.clean import clean_audit
@@ -47,7 +48,7 @@ def synthetic_artworks(n_artists=60, seed=0):
     rows = []
     for a in range(n_artists):
         for w in range(int(rng.integers(1, 40))):
-            group = f"artist-{a}_work-{w // 3}"  
+            group = f"artist-{a}_work-{w // 3}"
             rows.append((f"artist-{a}", f"artist-{a}_work-{w}", group, f"Style-{a % 5}"))
     rows.append(("artist-999", "artist-999_copy", "artist-0_work-0", "Style-0"))
     frame = pd.DataFrame(rows, columns=["artist", "artwork_id", "group_id", "styles"])

@@ -22,8 +22,10 @@ import unicodedata
 from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from pathlib import PurePath, PurePosixPath
+
 import numpy as np
 import pandas as pd
+
 from deepart.config import CleaningConfig
 from deepart.data.audit import NOT_AN_IMAGE
 
@@ -43,7 +45,7 @@ REASONS = (
     NEAR_DUPLICATE,
 )
 
-SEPARATOR = "|"  
+SEPARATOR = "|"
 ARTWORK_COLUMNS = [
     "artwork_id",
     "path",
@@ -74,6 +76,7 @@ def repair_mojibake(text: str) -> str:
             except (UnicodeEncodeError, UnicodeDecodeError):
                 continue
         return match.group(0)
+
     return _MOJIBAKE.sub(_fix, text)
 
 
@@ -85,7 +88,7 @@ def to_ascii_slug(text: str) -> str:
 
 
 def parse_filename(path: PurePath) -> tuple[str, str]:
-    """Return the raw ``(artist, title)`` slugs of a WikiArt file name    """
+    """Return the raw ``(artist, title)`` slugs of a WikiArt file name"""
     try:
         artist, title = path.stem.split("_", 1)
     except ValueError as error:
@@ -119,7 +122,7 @@ class UnionFind:
         root = item
         while self._parent[root] != root:
             root = self._parent[root]
-        while self._parent[item] != root:  
+        while self._parent[item] != root:
             self._parent[item], item = root, self._parent[item]
         return root
 
@@ -146,7 +149,6 @@ def near_duplicate_pairs(
         keep = cols > rows
         pairs.append(np.stack([rows[keep], cols[keep]], axis=1))
     return np.concatenate(pairs).astype(np.int64)
-
 
 
 @dataclass

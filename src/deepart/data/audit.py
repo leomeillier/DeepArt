@@ -1,7 +1,7 @@
-"""audit every file of the raw dataset, without modifying anything
-"""
+"""audit every file of the raw dataset, without modifying anything"""
 
 from __future__ import annotations
+
 import hashlib
 import io
 import multiprocessing
@@ -21,10 +21,10 @@ from PIL import Image
 from tqdm import tqdm
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
-METADATA_FILES = {"classes.csv", "wclasses.csv"}  
+METADATA_FILES = {"classes.csv", "wclasses.csv"}
 NOT_AN_IMAGE = "not_an_image"
 _GRAYSCALE_MODES = {"1", "L", "LA", "I", "I;16", "F"}
-_GRAYSCALE_MAX_CHANNEL_SPREAD = 2.0 
+_GRAYSCALE_MAX_CHANNEL_SPREAD = 2.0
 _OBJECT_ADDRESS = re.compile(r" ?<[^<>]* at 0x[0-9a-fA-F]+>")
 
 AUDIT_COLUMNS = [
@@ -43,7 +43,6 @@ AUDIT_COLUMNS = [
     "pixel_std",
     "phash",
 ]
-
 
 
 def discover_files(raw_dir: Path) -> tuple[list[Path], list[str]]:
@@ -100,11 +99,11 @@ def inspect_file(raw_dir: str, relative_path: str) -> dict[str, object]:
 
     try:
         with Image.open(io.BytesIO(data)) as image:
-            image.verify()  
+            image.verify()
         with Image.open(io.BytesIO(data)) as image:
             record.update(format=image.format, mode=image.mode)
             record.update(width=image.width, height=image.height)
-            image.load()  
+            image.load()
             record["phash"] = str(imagehash.phash(image))
             thumbnail = image.convert("RGB")
             thumbnail.thumbnail((256, 256))
@@ -119,7 +118,7 @@ def inspect_file(raw_dir: str, relative_path: str) -> dict[str, object]:
             record["mode"] in _GRAYSCALE_MODES or channel_spread < _GRAYSCALE_MAX_CHANNEL_SPREAD
         )
         record["readable"] = True
-    except Exception as error: 
+    except Exception as error:
         record["error"] = _describe(error)
         record["phash"] = None
     return record
@@ -136,8 +135,7 @@ def run_audit(
     limit: int | None = None,
     progress: bool = True,
 ) -> tuple[pd.DataFrame, list[str]]:
-    """Audit the dataset in parallel and return the per-file table and unexpected entries
-    """
+    """Audit the dataset in parallel and return the per-file table and unexpected entries"""
     files, unexpected = discover_files(raw_dir)
     if limit is not None and limit < len(files):
         files = files[:: max(1, len(files) // limit)][:limit]
@@ -185,7 +183,7 @@ class KaggleCheck:
     missing_on_disk: list[str] = field(default_factory=list)
     not_listed: int = 0
     phash_identical: int = 0
-    phash_close: int = 0  
+    phash_close: int = 0
     phash_different: list[str] = field(default_factory=list)
 
 
@@ -221,7 +219,6 @@ def check_against_kaggle(audit: pd.DataFrame, classes_csv: Path) -> KaggleCheck 
         else:
             check.phash_different.append(path)
     return check
-
 
 
 def report_header(title: str) -> list[str]:

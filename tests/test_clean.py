@@ -1,6 +1,8 @@
 from pathlib import PurePosixPath
+
 import numpy as np
 import pytest
+
 from deepart.config import CleaningConfig
 from deepart.data.audit import NOT_AN_IMAGE, run_audit
 from deepart.data.clean import (

@@ -7,6 +7,7 @@ from deepart.data.audit import (
     save_audit,
 )
 
+
 def test_audit_flags_every_edge_case(raw_dataset):
     table, unexpected = run_audit(raw_dataset, workers=1, progress=False)
     rows = table.set_index("path")
@@ -54,7 +55,7 @@ def test_check_against_kaggle_metadata(raw_dataset):
 
     assert check.rows == 4
     assert check.missing_on_disk == ["Impressionism/claude-monet_lost.jpg"]
-    assert check.phash_identical == 2  
+    assert check.phash_identical == 2
     assert check.phash_different == ["Cubism/pablo-picasso_guitar.jpg"]
     assert check.not_listed == int(table["readable"].sum()) - 3
     report = audit_report(table, unexpected, check)

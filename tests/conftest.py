@@ -1,9 +1,11 @@
 """every edge case the pipeline handles"""
 
 from __future__ import annotations
+
 import io
 import shutil
 from pathlib import Path
+
 import imagehash
 import numpy as np
 import pandas as pd
@@ -51,7 +53,7 @@ def raw_dataset(tmp_path: Path) -> Path:
     save(impressionism, "claude-monet_water-lilies.jpg", lilies)
     haystacks = save(impressionism, "claude-monet_haystacks.jpg", painting(2))
     save(impressionism, "claude-monet_rouen-cathedral.jpg", painting(3))
-    save(impressionism, "claude-monet_poplars_1891.jpg", painting(4))  
+    save(impressionism, "claude-monet_poplars_1891.jpg", painting(4))
     guitar = save(cubism, "pablo-picasso_guitar.jpg", painting(5))
     violin = save(cubism, "pablo-picasso_violin.jpg", painting(6))
 

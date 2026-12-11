@@ -1,7 +1,9 @@
 import json
+
 import pandas as pd
 import yaml
 from typer.testing import CliRunner
+
 from deepart.cli import app
 
 
