@@ -59,6 +59,8 @@ def raw_dataset(tmp_path: Path) -> Path:
 
     # near duplicate: same painting, resized and recompressed under another title
     save(impressionism, "claude-monet_water-lilies-1916.jpg", lilies.resize((280, 205)), 70)
+    # Same hash once shrunk to 32x32, but other proportions: a different picture
+    save(impressionism, "claude-monet_water-lilies-square.jpg", lilies.resize((300, 300)))
     # same artwork in two style folders (multi-style)
     shutil.copy(haystacks, expressionism / "claude-monet_haystacks.jpg")
     # same bytes under another title, then under another artist (label conflict)

@@ -187,8 +187,28 @@ class KaggleCheck:
     phash_different: list[str] = field(default_factory=list)
 
 
+_MOJIBAKE = re.compile(r"([ãâåäÃÂÅÄ])([\x80-\xbf])")
+_LEAD_BYTES = {"ã": "Ã", "â": "Â", "å": "Å", "ä": "Ä"}
+
+
+def repair_mojibake(text: str) -> str:
+    """Repair UTF-8 decoded as Latin-1 then lower-cased: 'eugã¨ne-grasset' -> 'eugène-grasset'."""
+
+    def _fix(match: re.Match[str]) -> str:
+        raw = _LEAD_BYTES.get(match.group(1), match.group(1)) + match.group(2)
+        for encoding in ("latin-1", "cp1252"):
+            try:
+                return raw.encode(encoding).decode("utf-8")
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                continue
+        return match.group(0)
+
+    return _MOJIBAKE.sub(_fix, text)
+
+
 def _path_key(path: str) -> str:
-    return unicodedata.normalize("NFC", path.replace("\\", "/"))
+    """Comparable path: classes.csv may hold broken names that the disk has repaired."""
+    return unicodedata.normalize("NFC", repair_mojibake(path.replace("\\", "/")))
 
 
 def check_against_kaggle(audit: pd.DataFrame, classes_csv: Path) -> KaggleCheck | None:

@@ -5,10 +5,11 @@ split (seen artists)
     test. This is the protocol for artist recognition, and the usual one for style.
 
 split_unseen_artists
-    Artist-disjoint: all the works of an artist (and of artists linked to them through
-    duplicates) land in the same split, with a multi-label stratification on styles. It
-    measures whether a model recognises a style in painters it has never seen, without the
-    "recognise the painter, deduce the style" shortcut.
+    Artist-disjoint: all the works of an artist land in the same split, with a multi-label
+    stratification on styles. It measures whether a model recognises a style in painters it
+    has never seen, without the "recognise the painter, deduce the style" shortcut. A near
+    duplicate whose artists landed in different splits would leak: only the copies in the
+    split of the group's main artist are kept, the others are marked ``excluded``.
 """
 
 from __future__ import annotations
@@ -20,10 +21,11 @@ from collections.abc import Iterable, Mapping
 import pandas as pd
 
 from deepart.config import SplitConfig
-from deepart.data.audit import markdown, report_header
-from deepart.data.clean import REASONS, SEPARATOR, UnionFind, repair_mojibake
+from deepart.data.audit import markdown, repair_mojibake, report_header
+from deepart.data.clean import REASONS, SEPARATOR
 
 SPLITS = ("train", "val", "test")
+EXCLUDED = "excluded"
 PROTOCOLS = {
     "split": "Splits - seen artists (default protocol)",
     "split_unseen_artists": "Splits - unseen artists",
@@ -117,24 +119,17 @@ def build_manifest(artworks: pd.DataFrame, cfg: SplitConfig) -> pd.DataFrame:
     seen = split_per_stratum(strata, cfg.val_ratio, cfg.test_ratio, cfg.seed)
     manifest["split"] = manifest["group_id"].map(seen)
 
-    links = UnionFind(manifest["artist"])
-    for artist, others in zip(
-        manifest["artist"], manifest["other_artists"].fillna(""), strict=True
-    ):
-        for other in filter(None, others.split(SEPARATOR)):
-            links.union(artist, other)
-    for artists in manifest.groupby("group_id")["artist"].unique():
-        for other in artists[1:]:
-            links.union(artists[0], other)
-
-    manifest["artist_cluster"] = [links.find(artist) for artist in manifest["artist"]]
-    clusters = {
-        str(cluster): Counter(SEPARATOR.join(rows["styles"]).split(SEPARATOR))
-        for cluster, rows in manifest.groupby("artist_cluster")
+    # Artists are split as wholes. Linking them through near duplicates would chain many
+    # painters together (hash collisions between portraits), so leaks are removed instead.
+    styles_per_artist = {
+        str(artist): Counter(SEPARATOR.join(rows["styles"]).split(SEPARATOR))
+        for artist, rows in manifest.groupby("artist")
     }
-    unseen = split_multilabel(clusters, cfg.val_ratio, cfg.test_ratio, cfg.seed)
-    manifest["split_unseen_artists"] = manifest["artist_cluster"].map(unseen)
-    return manifest.drop(columns="artist_cluster")
+    unseen = split_multilabel(styles_per_artist, cfg.val_ratio, cfg.test_ratio, cfg.seed)
+    manifest["split_unseen_artists"] = manifest["artist"].map(unseen)
+    group_split = manifest["group_id"].map(group_artist).map(unseen)
+    manifest.loc[manifest["split_unseen_artists"] != group_split, "split_unseen_artists"] = EXCLUDED
+    return manifest
 
 
 def explode_styles(manifest: pd.DataFrame) -> pd.DataFrame:
@@ -177,7 +172,9 @@ def build_summary(
     }
     warnings: list[str] = []
     for protocol in PROTOCOLS:
-        summary[f"{protocol}_counts"] = {s: int((manifest[protocol] == s).sum()) for s in SPLITS}
+        summary[f"{protocol}_counts"] = {
+            s: int((manifest[protocol] == s).sum()) for s in (*SPLITS, EXCLUDED)
+        }
         for style, row in _style_table(manifest, protocol).iterrows():
             shares = row / row.sum()
             if missing := [s for s in SPLITS if row[s] == 0]:
@@ -212,7 +209,7 @@ def cleaning_report(manifest: pd.DataFrame, summary: dict, suspicious_group_size
         lines += [
             "In the unseen-artists protocol a style painted mostly by one or two artists cannot",
             "be balanced: those artists move as a whole. Report its scores separately, or merge",
-            "it with a parent style (e.g. the Cubism sub-styles) for this protocol.",
+            "it with a parent style (e.g. the Cubism sub-styles) for this protocol",
             "",
         ]
 

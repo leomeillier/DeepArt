@@ -1,7 +1,7 @@
 [project]
 name = "deepart"
 version = "0.1.0"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.14"
 authors = [{ name = "Leo Meillier", email = "meillier.leo@gmail.com" }]
 keywords = ["computer vision", "art", "image classification", "wikiart"]
 dependencies = [
@@ -15,6 +15,17 @@ dependencies = [
     "typer>=0.12",
 ]
 
+[project.optional-dependencies]
+# Deep learning stack for embeddings, probes and training: `uv sync --extra ml`
+ml = [
+    "matplotlib>=3.9",
+    "mlflow>=3.0",
+    "scikit-learn>=1.5",
+    "timm>=1.0.20",
+    "torch>=2.15",
+    "torchvision",
+]
+
 [project.scripts]
 deepart = "deepart.cli:app"
 
@@ -24,6 +35,16 @@ dev = [
     "pytest>=8.0",
     "ruff>=0.6",
 ]
+
+# PyTorch with CUDA 13.2 on Windows (x64) and Linux; macOS and other platforms use PyPI.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu132", marker = "(sys_platform == 'win32' and platform_machine == 'AMD64') or sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cu132", marker = "(sys_platform == 'win32' and platform_machine == 'AMD64') or sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
 
 [build-system]
 requires = ["hatchling"]

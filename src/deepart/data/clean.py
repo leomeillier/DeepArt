@@ -27,7 +27,7 @@ import numpy as np
 import pandas as pd
 
 from deepart.config import CleaningConfig
-from deepart.data.audit import NOT_AN_IMAGE
+from deepart.data.audit import NOT_AN_IMAGE, repair_mojibake
 
 UNREADABLE = "unreadable"
 BAD_FILENAME = "bad_filename"
@@ -62,22 +62,6 @@ ARTWORK_COLUMNS = [
     "other_artists",
 ]
 LOG_COLUMNS = ["path", "reason", "detail", "kept_path"]
-
-_MOJIBAKE = re.compile(r"([ãâåäÃÂÅÄ])([\x80-\xbf])")
-_LEAD_BYTES = {"ã": "Ã", "â": "Â", "å": "Å", "ä": "Ä"}
-
-
-def repair_mojibake(text: str) -> str:
-    def _fix(match: re.Match[str]) -> str:
-        raw = _LEAD_BYTES.get(match.group(1), match.group(1)) + match.group(2)
-        for encoding in ("latin-1", "cp1252"):
-            try:
-                return raw.encode(encoding).decode("utf-8")
-            except (UnicodeEncodeError, UnicodeDecodeError):
-                continue
-        return match.group(0)
-
-    return _MOJIBAKE.sub(_fix, text)
 
 
 def to_ascii_slug(text: str) -> str:
@@ -243,8 +227,12 @@ def _group_near_duplicates(
         & (artworks["phash"].fillna("").str.len() == 16).to_numpy()
     )
     hashes = np.array([int(h, 16) for h in artworks["phash"].iloc[matchable]], dtype=np.uint64)
+    # The hash alone confuses different portraits on dark backgrounds: two copies of the same
+    # painting must also have the same proportions.
+    ratios = (artworks["width"] / artworks["height"]).to_numpy(dtype=float)[matchable]
     for i, j in near_duplicate_pairs(hashes, cfg.near_duplicate_max_distance):
-        groups.union(int(matchable[i]), int(matchable[j]))
+        if abs(ratios[i] / ratios[j] - 1) <= cfg.near_duplicate_max_aspect_diff:
+            groups.union(int(matchable[i]), int(matchable[j]))
 
     artworks = artworks.assign(_root=[groups.find(i) for i in range(len(artworks))])
     artworks["group_id"] = artworks.groupby("_root")["artwork_id"].transform("min")

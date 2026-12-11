@@ -100,6 +100,8 @@ def test_near_duplicates_share_a_group_but_blank_images_do_not(audit_table):
     lilies = artworks.loc[["claude-monet_water-lilies", "claude-monet_water-lilies-1916"]]
     assert lilies["group_id"].nunique() == 1
     assert (lilies["group_size"] == 2).all()
+    # The stretched version has a close hash but other proportions: not a copy.
+    assert artworks.loc["claude-monet_water-lilies-square", "group_size"] == 1
     blanks = artworks.loc[["blank-artist_white-1", "blank-artist_white-2"]]
     assert blanks["group_id"].nunique() == 2
 

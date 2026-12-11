@@ -6,6 +6,7 @@ from deepart.config import CleaningConfig, SplitConfig
 from deepart.data.audit import run_audit
 from deepart.data.clean import clean_audit
 from deepart.data.split import (
+    EXCLUDED,
     build_manifest,
     build_summary,
     cleaning_report,
@@ -58,15 +59,26 @@ def synthetic_artworks(n_artists=60, seed=0):
 @pytest.mark.parametrize("protocol", ["split", "split_unseen_artists"])
 def test_groups_never_cross_splits(protocol):
     manifest = build_manifest(synthetic_artworks(), SplitConfig())
-    assert (manifest.groupby("group_id")[protocol].nunique() == 1).all()
+    kept = manifest[manifest[protocol] != EXCLUDED]
+    assert (kept.groupby("group_id")[protocol].nunique() == 1).all()
 
 
 def test_unseen_artists_protocol_is_artist_disjoint():
     manifest = build_manifest(synthetic_artworks(), SplitConfig())
-    assert (manifest.groupby("artist")["split_unseen_artists"].nunique() == 1).all()
-    # artist-999 shares a group with artist-0, so they must land together.
-    split_of = manifest.groupby("artist")["split_unseen_artists"].first()
-    assert split_of["artist-999"] == split_of["artist-0"]
+    kept = manifest[manifest["split_unseen_artists"] != EXCLUDED]
+    assert (kept.groupby("artist")["split_unseen_artists"].nunique() == 1).all()
+
+
+def test_near_duplicates_across_splits_are_excluded_not_chained():
+    manifest = build_manifest(synthetic_artworks(), SplitConfig()).set_index("artwork_id")
+    split_of = manifest.groupby("artist")["split_unseen_artists"].agg(
+        lambda s: s[s != EXCLUDED].iloc[0] if (s != EXCLUDED).any() else EXCLUDED
+    )
+    # artist-999's only work is a copy of artist-0's: it is kept only in artist-0's split
+    copy = manifest.loc["artist-999_copy", "split_unseen_artists"]
+    assert copy in (split_of["artist-0"], EXCLUDED)
+    # Only that copy can be excluded: artists are no longer chained together
+    assert (manifest["split_unseen_artists"] == EXCLUDED).sum() <= 1
 
 
 def test_splits_are_reproducible_and_depend_on_the_seed():
