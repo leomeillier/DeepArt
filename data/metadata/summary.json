@@ -45,18 +45,20 @@
   "repaired_artist_names": [],
   "artist_conflicts": 10,
   "eligible_artists": 726,
-  "near_duplicate_groups": 333,
-  "artworks_in_near_duplicate_groups": 678,
+  "near_duplicate_groups": 254,
+  "artworks_in_near_duplicate_groups": 513,
   "grayscale_artworks": 681,
   "split_counts": {
-    "train": 56013,
-    "val": 12012,
-    "test": 12017
+    "train": 56021,
+    "val": 12010,
+    "test": 12011,
+    "excluded": 0
   },
   "split_unseen_artists_counts": {
-    "train": 55513,
-    "val": 11624,
-    "test": 12905
+    "train": 55967,
+    "val": 12002,
+    "test": 12056,
+    "excluded": 17
   },
   "warnings": [
     "split_unseen_artists: style 'Action_painting' is unbalanced (train 90%, val 4%, test 6%)",
