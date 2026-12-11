@@ -25,7 +25,7 @@ def audit(
     limit: Annotated[int | None, typer.Option(help="Audit an evenly spread sample")] = None,
 ) -> None:
     """Check every file of the raw dataset (read-only) and write the audit table and report"""
-    from DeepArt.data.audit import audit_report, check_against_kaggle, run_audit, save_audit
+    from deepart.data.audit import audit_report, check_against_kaggle, run_audit, save_audit
 
     cfg = load_data_config(config)
     raw_dir = raw_dir or cfg.paths.raw_dir
@@ -52,9 +52,9 @@ def audit(
 @data_app.command("clean")
 def clean(config: ConfigOption = Path("configs/data.yaml")) -> None:
     """Apply the cleaning rules to the audit table and build the manifest with its splits"""
-    from DeepArt.data.audit import load_audit
-    from DeepArt.data.clean import clean_audit
-    from DeepArt.data.split import build_manifest, build_summary, cleaning_report
+    from deepart.data.audit import load_audit
+    from deepart.data.clean import clean_audit
+    from deepart.data.split import build_manifest, build_summary, cleaning_report
 
     cfg = load_data_config(config)
     audit_table = load_audit(cfg.paths.audit_table)

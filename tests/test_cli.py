@@ -2,7 +2,7 @@ import json
 import pandas as pd
 import yaml
 from typer.testing import CliRunner
-from DeepArt.cli import app
+from deepart.cli import app
 
 
 def test_audit_then_clean_writes_every_output(raw_dataset, tmp_path):

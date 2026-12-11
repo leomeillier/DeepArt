@@ -1,4 +1,4 @@
-from DeepArt.data.audit import (
+from deepart.data.audit import (
     NOT_AN_IMAGE,
     audit_report,
     check_against_kaggle,
