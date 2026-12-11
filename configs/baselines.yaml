@@ -1,0 +1,39 @@
+paths:
+  manifest: data/metadata/manifest.csv
+  raw_dir: data/raw/wikiart
+  features_dir: data/features
+  reports_dir: reports/baselines   # summary table of the probes
+
+backbones:
+  vit-supervised:
+    timm_name: vit_base_patch16_224.augreg2_in21k_ft_in1k   # ImageNet labels
+    image_size: 224
+  clip:
+    timm_name: vit_base_patch16_clip_224.openai             # image-text pairs
+    image_size: 224
+  dinov2:
+    timm_name: vit_base_patch14_dinov2.lvd142m              # self-supervised
+    image_size: 224
+  dinov3:
+    timm_name: vit_base_patch16_dinov3.lvd1689m             # self-supervised
+    image_size: 224
+
+extraction:
+  batch_size: 64
+  workers: 4                       # image decoding processes
+
+probe:
+  epochs: 50
+  batch_size: 1024
+  lr: 0.001
+  weight_decay: 0.0001
+  seed: 42
+
+tasks:
+  - {task: style, protocol: split}
+  - {task: style, protocol: split_unseen_artists}
+  - {task: artist, protocol: split}
+
+tracking:
+  tracking_uri: sqlite:///mlflow.db
+  experiment: baselines-linear-probe

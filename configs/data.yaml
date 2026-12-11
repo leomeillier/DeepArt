@@ -1,21 +1,22 @@
 paths:
   raw_dir: data/raw/wikiart        # original dataset
   interim_dir: data/interim        # per-file audit table
-  metadata_dir: data/metadata      # manifest + cleaning log 
-  reports_dir: reports/data        
+  metadata_dir: data/metadata      # manifest + cleaning log
+  reports_dir: reports/data
 
 audit:
-  workers: null                    
+  workers: null
 
 cleaning:
-  min_side: 128                    
-  near_duplicate_max_distance: 4  
-  min_pixel_std: 4.0               
-  drop_near_duplicates: false     
-  suspicious_group_size: 10       
+  min_side: 128
+  near_duplicate_max_distance: 4
+  near_duplicate_max_aspect_diff: 0.02
+  min_pixel_std: 4.0
+  drop_near_duplicates: false
+  suspicious_group_size: 10
 
 split:
   val_ratio: 0.15
   test_ratio: 0.15
   seed: 42
-  min_artist_images: 20            
+  min_artist_images: 20
